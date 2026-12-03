@@ -42,14 +42,15 @@ type ambushRatio struct {
 }
 
 type chapterTemplate struct {
-	id           uint32
-	mapID        uint32 // expedition_data_by_map
-	oil          uint32 // oil spent to sortie
-	time         uint32 // seconds the sortie stays open
-	ammoTotal    uint32
-	progressBoss uint32 // progress gained per boss kill
-	grids        []chapterGrid
-	enemies      []weightedExpedition // expedition_id_weight_list
+	id            uint32
+	mapID         uint32 // expedition_data_by_map
+	oil           uint32 // oil spent to sortie
+	time          uint32 // seconds the sortie stays open
+	ammoTotal     uint32
+	progressBoss  uint32 // progress gained per boss kill
+	fullClearStar bool
+	grids         []chapterGrid
+	enemies       []weightedExpedition // expedition_id_weight_list
 	// enemies / elites per wave (enemy_refresh, elite_refresh), the first
 	// wave at start, see chapterSession.spawnWave
 	enemyRefresh  []int
@@ -77,7 +78,12 @@ type chapterTemplate struct {
 	submarineSupport bool
 }
 
-var chapterTemplates map[uint32]*chapterTemplate
+const chapterStarAllEnemies = 3
+
+var (
+	chapterTemplates map[uint32]*chapterTemplate
+	chapterBoxes     map[uint32]boxTemplate
+)
 
 // chapter_template row
 type chapterConfig struct {
@@ -86,6 +92,7 @@ type chapterConfig struct {
 	Time         uint32 `json:"time"`
 	AmmoTotal    uint32 `json:"ammo_total"`
 	ProgressBoss uint32 `json:"progress_boss"`
+	StarRequire3 uint32 `json:"star_require_3"`
 	// [row, column, walkable, kind], walkable a boolean or 0/1
 	Grids                  [][4]any   `json:"grids"`
 	ExpeditionIDWeightList [][]uint32 `json:"expedition_id_weight_list"`
@@ -211,6 +218,11 @@ func loadChapterData() error {
 		gamedata.Load("item_virtual_data_statistics", &items),
 		gamedata.Load("ship_level", &levels),
 		gamedata.Load("energy_template", &energyStates),
+		func() error {
+			chapterBoxes = nil
+			_, err := gamedata.Feature(gamedata.Load("box_data_template", &chapterBoxes))
+			return err
+		},
 		func() (err error) {
 			gameset, err = gamedata.Gameset()
 			return err
@@ -235,17 +247,18 @@ func loadChapterData() error {
 	chapterTemplates = make(map[uint32]*chapterTemplate, len(chapters))
 	for id, row := range chapters {
 		template := &chapterTemplate{
-			id:           id,
-			mapID:        row.Map,
-			oil:          row.Oil,
-			time:         row.Time,
-			ammoTotal:    row.AmmoTotal,
-			progressBoss: row.ProgressBoss,
-			bosses:       row.BossExpeditionID,
-			bossRefresh:  row.BossRefresh,
-			isAmbush:     row.IsAmbush != 0,
-			ambushes:     row.AmbushExpeditionList,
-			avoidRatio:   row.AvoidRatio,
+			id:            id,
+			mapID:         row.Map,
+			oil:           row.Oil,
+			time:          row.Time,
+			ammoTotal:     row.AmmoTotal,
+			progressBoss:  row.ProgressBoss,
+			fullClearStar: row.StarRequire3 == chapterStarAllEnemies,
+			bosses:        row.BossExpeditionID,
+			bossRefresh:   row.BossRefresh,
+			isAmbush:      row.IsAmbush != 0,
+			ambushes:      row.AmbushExpeditionList,
+			avoidRatio:    row.AvoidRatio,
 		}
 		for _, grid := range row.Grids {
 			cellRow, _ := grid[0].(float64)
