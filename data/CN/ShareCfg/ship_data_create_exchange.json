@@ -44,5 +44,8 @@
 "1000047":{"exchange_available_times":4,"exchange_request":200,"exchange_ship_id":[407041],"id":1000047},
 "1000067":{"exchange_available_times":4,"exchange_request":200,"exchange_ship_id":[605081],"id":1000067},
 "1000087":{"exchange_available_times":4,"exchange_request":200,"exchange_ship_id":[205161],"id":1000087},
-"1000127":{"exchange_available_times":4,"exchange_request":200,"exchange_ship_id":[307161],"id":1000127}
+"1000127":{"exchange_available_times":4,"exchange_request":200,"exchange_ship_id":[307161],"id":1000127},
+"51214":{"exchange_request":200,"exchange_available_times":4,"id":51214,"exchange_ship_id":[805041]},
+"8134":{"exchange_request":40,"exchange_available_times":1,"id":8134,"exchange_ship_id":[107061]},
+"1000147":{"exchange_request":200,"exchange_available_times":4,"id":1000147,"exchange_ship_id":[107161]}
 }
